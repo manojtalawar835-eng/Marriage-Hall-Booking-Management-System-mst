@@ -9,29 +9,66 @@ Same settings as the original Spring Boot application.properties:
 # ---------------------------------------------------------------------------
 # DATABASE  ->  change MYSQL_PASSWORD to your real MySQL root password
 # ---------------------------------------------------------------------------
-USE_MYSQL = True            # set to False to use a local SQLite file instead (no MySQL needed)
 
-MYSQL_HOST = "localhost"
-MYSQL_PORT = 3306
-MYSQL_USER = "root"
-MYSQL_PASSWORD = "password"
-MYSQL_DATABASE = "marriage_hall_db"
+import os
 
-SQLITE_FILE = "marriage_hall.db"   # used only when USE_MYSQL = False
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-# ---------------------------------------------------------------------------
+
+def env_bool(name, default=False):
+    return os.getenv(name, str(default)).strip().lower() in (
+        "true", "1", "yes", "on"
+    )
+
+
+# DATABASE
+USE_MYSQL = env_bool("USE_MYSQL", True)
+
+MYSQL_HOST = os.getenv("MYSQL_HOST", "localhost")
+MYSQL_PORT = int(os.getenv("MYSQL_PORT", "3306"))
+MYSQL_USER = os.getenv("MYSQL_USER", "root")
+MYSQL_PASSWORD = os.getenv("MYSQL_PASSWORD", "password")
+MYSQL_DATABASE = os.getenv("MYSQL_DATABASE", "marriage_hall_db")
+
+# Enable TLS automatically for remote database connections.
+MYSQL_USE_SSL = env_bool(
+    "MYSQL_USE_SSL",
+    MYSQL_HOST not in ("localhost", "127.0.0.1")
+)
+
+MYSQL_SSL_CA = os.path.abspath(
+    os.getenv(
+        "MYSQL_SSL_CA",
+        os.path.join(BASE_DIR, "isrgrootx1.pem")
+    )
+)
+
+SQLITE_FILE = "marriage_hall.db"
+
 # SERVER
-# ---------------------------------------------------------------------------
-SERVER_PORT = 8080
-SHOW_SQL = True             # print SQL statements in the console (like spring.jpa.show-sql=true)
+SERVER_PORT = int(os.getenv("SERVER_PORT", "8080"))
+SHOW_SQL = env_bool("SHOW_SQL", False)
 
-# ---------------------------------------------------------------------------
-# SAMPLE HALLS  (name -> capacity, rent).  Edit here to change halls/prices.
-# ---------------------------------------------------------------------------
+# DEFAULT HALLS
 HALL_CATALOG = {
-    "Royal Palace Convention Hall": {"capacity": 500, "rentAmount": 85000.00},
-    "Grand Lotus Wedding Hall":     {"capacity": 350, "rentAmount": 65000.00},
-    "Maharaja Banquet Hall":        {"capacity": 250, "rentAmount": 50000.00},
-    "Green Garden Function Hall":   {"capacity": 180, "rentAmount": 35000.00},
-    "Sree Lakshmi Kalyana Mantapa": {"capacity": 120, "rentAmount": 25000.00},
+    "Royal Palace Convention Hall": {
+        "capacity": 500,
+        "rentAmount": 85000.00
+    },
+    "Grand Lotus Wedding Hall": {
+        "capacity": 350,
+        "rentAmount": 65000.00
+    },
+    "Maharaja Banquet Hall": {
+        "capacity": 250,
+        "rentAmount": 50000.00
+    },
+    "Green Garden Function Hall": {
+        "capacity": 180,
+        "rentAmount": 35000.00
+    },
+    "Sree Lakshmi Kalyana Mantapa": {
+        "capacity": 120,
+        "rentAmount": 25000.00
+    }
 }
